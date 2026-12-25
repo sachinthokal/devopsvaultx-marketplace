@@ -1,0 +1,109 @@
+name: Validate, Scan, and Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  validate-and-scan:
+    name: Security & Quality Checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate data/products.json
+        run: |
+          python3 -m json.tool data/products.json > /dev/null
+          python3 - <<'EOF'
+          import json, sys
+          with open("data/products.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          assert isinstance(data.get("config"), dict), "Missing 'config' object"
+          assert isinstance(data.get("products"), list) and len(data["products"]) > 0, "Missing or empty 'products' array"
+          for idx, item in enumerate(data["products"]):
+              for key in ("id", "title", "category", "price", "billing"):
+                  assert item.get(key), f"Product at index {idx} missing required key: {key}"
+          print(f"Validated {len(data['products'])} product listings successfully.")
+          EOF
+
+      - name: Run HTML, JS, and CNAME static checks
+        run: |
+          node --check assets/app.js
+          python3 - <<'EOF'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          cname = Path("CNAME").read_text(encoding="utf-8").strip()
+          assert cname == "marketplace.devopsvaultx.com", f"Unexpected CNAME: {cname}"
+
+          class Validator(HTMLParser):
+              def error(self, message):
+                  raise ValueError(message)
+
+          html_content = Path("index.html").read_text(encoding="utf-8")
+          Validator().feed(html_content)
+          assert "assets/app.js" in html_content, "index.html must reference assets/app.js"
+          print("Static HTML, JS, and CNAME checks passed.")
+          EOF
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,misconfig,secret"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate-and-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

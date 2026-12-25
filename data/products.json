@@ -1,0 +1,62 @@
+{
+  "config": {
+    "brandName": "DevOpsVaultX Marketplace",
+    "tagline": "Production-grade DevOps utilities, browser extensions, and automation tools built for speed.",
+    "whatsappNumber": "91XXXXXXXXXX",
+    "email": "support@devopsvaultx.com"
+  },
+  "categories": [
+    "All",
+    "DevOps Utility",
+    "Chrome Extension",
+    "Web App",
+    "Scripts"
+  ],
+  "products": [
+    {
+      "id": "k8s-switcher-pro",
+      "title": "K8s Switcher Pro",
+      "category": "DevOps Utility",
+      "badge": "Popular",
+      "description": "Instant Kubernetes context and namespace switcher with cluster health indicators, fuzzy search, and zero-config kubeconfig sync.",
+      "price": "$29",
+      "billing": "One-time",
+      "features": [
+        "Sub-second context & namespace switching",
+        "Production cluster safety guardrails & color-coded prompts",
+        "Multi-kubeconfig merge & auto-discovery",
+        "Works offline on macOS, Linux, and WSL2"
+      ]
+    },
+    {
+      "id": "nagios-auto-auth-manager",
+      "title": "Nagios Auto-Auth Manager",
+      "category": "Chrome Extension",
+      "badge": "New",
+      "description": "Seamless single-click authentication and multi-instance session manager for Nagios Core and Nagios XI dashboards.",
+      "price": "$19",
+      "billing": "Per Year",
+      "features": [
+        "Encrypted local-only credential vault (no external servers)",
+        "Auto-login across multiple Nagios & Icinga endpoints",
+        "Quick-jump host & service alert filter bar",
+        "Manifest V3 compliant with zero telemetry"
+      ]
+    },
+    {
+      "id": "backend-contact-finder",
+      "title": "Backend Contact Finder",
+      "category": "Web App",
+      "badge": "Essential",
+      "description": "Lightweight client-side lookup tool for mapping backend APIs, domains, and microservices to on-call owners and security contacts.",
+      "price": "$39",
+      "billing": "One-time",
+      "features": [
+        "Maps API endpoints & DNS records to service owners",
+        "Parses security.txt, WHOIS, and GitOps ownership metadata",
+        "Exportable CSV & JSON incident contact sheets",
+        "100% browser-based with zero backend dependencies"
+      ]
+    }
+  ]
+}
