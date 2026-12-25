@@ -1,4 +1,4 @@
-name: Validate, Scan, and Deploy to GitHub Pages
+name: CI/CD Pipeline
 
 on:
   push:
@@ -16,24 +16,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-and-scan:
-    name: Security & Quality Checks
+  validate:
+    name: "1. Validate Catalog & Static Assets"
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Validate data/products.json
         run: |
           python3 -m json.tool data/products.json > /dev/null
           python3 - <<'EOF'
-          import json, sys
+          import json
           with open("data/products.json", "r", encoding="utf-8") as f:
               data = json.load(f)
           assert isinstance(data.get("config"), dict), "Missing 'config' object"
@@ -64,6 +61,20 @@ jobs:
           print("Static HTML, JS, and CNAME checks passed.")
           EOF
 
+  security-scan:
+    name: "2. Security Scan (Gitleaks & Trivy)"
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Run Gitleaks secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -79,8 +90,8 @@ jobs:
           exit-code: "1"
 
   deploy:
-    name: Deploy to GitHub Pages
-    needs: validate-and-scan
+    name: "3. Deploy to GitHub Pages"
+    needs: security-scan
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -91,6 +102,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -107,3 +121,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  summary:
+    name: "4. Pipeline Summary"
+    needs: [validate, security-scan, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Write workflow summary
+        run: |
+          {
+            echo "## DevOpsVaultX Marketplace — CI/CD Summary"
+            echo ""
+            echo "| Stage | Status |"
+            echo "|---|---|"
+            echo "| 1. Validate Catalog & Static Assets | \`${{ needs.validate.result }}\` |"
+            echo "| 2. Security Scan (Gitleaks & Trivy) | \`${{ needs.security-scan.result }}\` |"
+            echo "| 3. Deploy to GitHub Pages | \`${{ needs.deploy.result }}\` |"
+            echo ""
+            echo "- **Event:** \`${{ github.event_name }}\`"
+            echo "- **Branch / Ref:** \`${{ github.ref_name }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            if [ "${{ needs.deploy.result }}" = "success" ]; then
+              echo "- **Live URL:** https://marketplace.devopsvaultx.com"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${{ needs.validate.result }}" = "failure" ] || [ "${{ needs.security-scan.result }}" = "failure" ] || [ "${{ needs.deploy.result }}" = "failure" ]; then
+            echo "One or more pipeline stages failed."
+            exit 1
+          fi

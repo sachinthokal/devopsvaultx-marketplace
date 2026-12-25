@@ -7,9 +7,8 @@ A zero-backend, static Software Marketplace web application for **DevOpsVaultX**
 ```text
 dvx-marketplace/
 ├── .github/
-│   ├── workflows/
-│   │   └── ci-cd.yml        # JSON/HTML/JS validation, Gitleaks, Trivy, and GitHub Pages deploy
-│   └── dependabot.yml       # Weekly GitHub Actions dependency updates
+│   └── workflows/
+│       └── ci-cd.yml        # Sequential CI/CD: validate -> security-scan -> deploy -> summary
 ├── assets/
 │   └── app.js               # Dynamic catalog rendering, search, filtering, and CTA links
 ├── data/
