@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  const NEW_BADGE_DAYS = 15;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
   const DEFAULT_CATEGORIES = [
     'All',
     'DevOps Utility',
@@ -10,11 +13,17 @@
     'PDF & Notes',
     'Cheatsheet'
   ];
+
   const DEFAULT_CONFIG = {
     brandName: 'DevOpsVaultX Marketplace',
     tagline: 'Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.',
     whatsappNumber: '91XXXXXXXXXX',
-    email: 'support@devopsvaultx.com'
+    email: 'support@devopsvaultx.com',
+    showcaseVideo: {
+      title: 'Featured Product Demo & Promo',
+      subtitle: 'Add a YouTube link or MP4 path in data/products.json',
+      url: ''
+    }
   };
 
   const state = {
@@ -31,6 +40,9 @@
     headerWhatsapp: document.getElementById('header-whatsapp'),
     headerEmail: document.getElementById('header-email'),
     fallbackEmail: document.getElementById('fallback-email'),
+    showcaseTitle: document.getElementById('showcase-title'),
+    showcaseSubtitle: document.getElementById('showcase-subtitle'),
+    showcaseScreen: document.getElementById('showcase-screen'),
     searchInput: document.getElementById('search-input'),
     categoryFilters: document.getElementById('category-filters'),
     resultsCount: document.getElementById('results-count'),
@@ -51,15 +63,105 @@
     return String(phone || '').replace(/[^\d]/g, '') || '91XXXXXXXXXX';
   }
 
-  function getBadgeClasses(badge) {
-    const normalized = String(badge || '').toLowerCase();
-    if (normalized === 'popular') {
-      return 'border-amber-500/30 bg-amber-500/10 text-amber-300';
+  function isWithinNewWindow(createdAt) {
+    if (!createdAt) return false;
+    const createdTime = Date.parse(createdAt);
+    if (Number.isNaN(createdTime)) return false;
+    const ageDays = (Date.now() - createdTime) / MS_PER_DAY;
+    return ageDays >= 0 && ageDays <= NEW_BADGE_DAYS;
+  }
+
+  function resolveBadge(product) {
+    if (product.createdAt) {
+      if (isWithinNewWindow(product.createdAt)) {
+        return { label: 'New', className: 'badge-new' };
+      }
+      // After 15 days, ignore a "New" badge so it becomes a normal card
+      if (String(product.badge || '').toLowerCase() === 'new') {
+        return null;
+      }
     }
-    if (normalized === 'new') {
-      return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+    if (!product.badge) return null;
+    const normalized = String(product.badge).toLowerCase();
+    if (normalized === 'new') return { label: product.badge, className: 'badge-new' };
+    if (normalized === 'popular') return { label: product.badge, className: 'badge-popular' };
+    return { label: product.badge, className: 'badge-default' };
+  }
+
+  function extractYouTubeId(rawUrl) {
+    if (!rawUrl) return null;
+    try {
+      const url = new URL(rawUrl);
+      const host = url.hostname.replace(/^www\./, '');
+      if (host === 'youtu.be') {
+        return url.pathname.slice(1).split('/')[0] || null;
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+        if (url.pathname.startsWith('/embed/')) {
+          return url.pathname.split('/embed/')[1].split('/')[0] || null;
+        }
+        if (url.pathname.startsWith('/shorts/')) {
+          return url.pathname.split('/shorts/')[1].split('/')[0] || null;
+        }
+        return url.searchParams.get('v');
+      }
+    } catch {
+      return null;
     }
-    return 'border-indigo-500/30 bg-indigo-500/10 text-indigo-300';
+    return null;
+  }
+
+  function renderShowcase(videoConfig) {
+    if (!dom.showcaseScreen) return;
+    const cfg = { ...DEFAULT_CONFIG.showcaseVideo, ...(videoConfig || {}) };
+    if (dom.showcaseTitle) dom.showcaseTitle.textContent = cfg.title || DEFAULT_CONFIG.showcaseVideo.title;
+    if (dom.showcaseSubtitle) dom.showcaseSubtitle.textContent = cfg.subtitle || '';
+
+    dom.showcaseScreen.innerHTML = '';
+    const url = String(cfg.url || '').trim();
+
+    if (!url) {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'showcase-placeholder';
+
+      const playBadge = document.createElement('div');
+      playBadge.className = 'showcase-play-badge';
+      playBadge.innerHTML =
+        '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+      const title = document.createElement('p');
+      title.className = 'showcase-placeholder-title';
+      title.textContent = 'Your Advertisement & Demo Screen';
+
+      const desc = document.createElement('p');
+      desc.className = 'showcase-placeholder-desc';
+      desc.textContent =
+        'Add a YouTube URL or MP4 video path under config.showcaseVideo.url in data/products.json to play your promo video here.';
+
+      placeholder.appendChild(playBadge);
+      placeholder.appendChild(title);
+      placeholder.appendChild(desc);
+      dom.showcaseScreen.appendChild(placeholder);
+      return;
+    }
+
+    const ytId = extractYouTubeId(url);
+    if (ytId) {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0`;
+      iframe.title = cfg.title || 'Product Showcase Video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      dom.showcaseScreen.appendChild(iframe);
+      return;
+    }
+
+    const video = document.createElement('video');
+    video.src = url;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    dom.showcaseScreen.appendChild(video);
   }
 
   function buildWhatsAppUrl(product) {
@@ -71,7 +173,7 @@
   function buildEmailUrl(product) {
     const email = state.config.email || DEFAULT_CONFIG.email;
     const subject = `Inquiry: ${product.title} (${product.price} - ${product.billing})`;
-    const body = `Hello ${state.config.brandName} Team,\n\nI would like to inquire about "${product.title}" listed at ${product.price} (${product.billing}).\n\nPlease let me know the next steps.\n\nThanks,`;
+    const body = `Hello ${state.config.brandName} Team,\n\nI would like to buy "${product.title}" listed at ${product.price} (${product.billing}).\n\nPlease share payment and delivery details.\n\nThanks,`;
     return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
@@ -83,11 +185,13 @@
 
     const cleanPhone = sanitizePhone(state.config.whatsappNumber);
     if (dom.headerWhatsapp) {
-      dom.headerWhatsapp.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${state.config.brandName}, I have a question about your software catalog.`)}`;
+      dom.headerWhatsapp.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${state.config.brandName}, I have a question about your products.`)}`;
     }
     const mailHref = `mailto:${state.config.email}?subject=${encodeURIComponent(`${state.config.brandName} Support Inquiry`)}`;
     if (dom.headerEmail) dom.headerEmail.href = mailHref;
     if (dom.fallbackEmail) dom.fallbackEmail.href = mailHref;
+
+    renderShowcase(state.config.showcaseVideo);
   }
 
   function renderCategoryPills() {
@@ -99,9 +203,7 @@
       btn.setAttribute('role', 'tab');
       const isActive = state.selectedCategory === category;
       btn.setAttribute('aria-selected', String(isActive));
-      btn.className = isActive
-        ? 'rounded-full bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-sm shadow-cyan-500/30 transition'
-        : 'rounded-full border border-slate-800 bg-surface-900 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-white transition';
+      btn.className = isActive ? 'cat-pill active' : 'cat-pill';
 
       btn.addEventListener('click', () => {
         state.selectedCategory = category;
@@ -115,7 +217,7 @@
 
   function createCheckIcon() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'mt-0.5 h-4 w-4 shrink-0 text-cyan-400');
+    svg.setAttribute('class', 'feature-check');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('stroke', 'currentColor');
@@ -132,23 +234,24 @@
 
   function createProductCard(product) {
     const card = document.createElement('article');
-    card.className = 'flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-surface-900/90 p-6 shadow-lg shadow-black/20 transition hover:border-cyan-500/40 hover:bg-surface-900';
+    card.className = 'product-card';
 
     const top = document.createElement('div');
 
-    // Category + Badge row
+    // Category + Badge row (top-right corner badge)
     const metaRow = document.createElement('div');
-    metaRow.className = 'mb-4 flex items-center justify-between gap-2';
+    metaRow.className = 'card-meta';
 
     const categorySpan = document.createElement('span');
-    categorySpan.className = 'rounded-md border border-slate-700/80 bg-surface-850 px-2.5 py-1 text-[11px] font-medium text-slate-300';
-    categorySpan.textContent = product.category || 'Software';
+    categorySpan.className = 'card-category';
+    categorySpan.textContent = product.category || 'Product';
     metaRow.appendChild(categorySpan);
 
-    if (product.badge) {
+    const badge = resolveBadge(product);
+    if (badge) {
       const badgeSpan = document.createElement('span');
-      badgeSpan.className = `rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getBadgeClasses(product.badge)}`;
-      badgeSpan.textContent = product.badge;
+      badgeSpan.className = `card-badge ${badge.className}`;
+      badgeSpan.textContent = badge.label;
       metaRow.appendChild(badgeSpan);
     }
 
@@ -156,26 +259,26 @@
 
     // Title & Description
     const title = document.createElement('h2');
-    title.className = 'text-xl font-bold tracking-tight text-white';
+    title.className = 'card-title';
     title.textContent = product.title || 'Untitled Product';
     top.appendChild(title);
 
     const desc = document.createElement('p');
-    desc.className = 'mt-2 text-sm leading-relaxed text-slate-400';
+    desc.className = 'card-desc';
     desc.textContent = product.description || '';
     top.appendChild(desc);
 
     // Price & Billing
     const priceBox = document.createElement('div');
-    priceBox.className = 'mt-5 flex items-baseline gap-2 border-y border-slate-800/80 py-3.5';
+    priceBox.className = 'card-price-row';
 
     const price = document.createElement('span');
-    price.className = 'text-2xl font-extrabold text-white';
+    price.className = 'card-price';
     price.textContent = product.price || '';
     priceBox.appendChild(price);
 
     const billing = document.createElement('span');
-    billing.className = 'text-xs font-medium uppercase tracking-wider text-slate-400';
+    billing.className = 'card-billing';
     billing.textContent = `/ ${product.billing || 'One-time'}`;
     priceBox.appendChild(billing);
 
@@ -185,10 +288,10 @@
     const features = Array.isArray(product.features) ? product.features : [];
     if (features.length > 0) {
       const ul = document.createElement('ul');
-      ul.className = 'mt-5 space-y-2.5 text-sm text-slate-300';
+      ul.className = 'feature-list';
       features.forEach((feat) => {
         const li = document.createElement('li');
-        li.className = 'flex items-start gap-2.5';
+        li.className = 'feature-item';
         li.appendChild(createCheckIcon());
         const text = document.createElement('span');
         text.textContent = feat;
@@ -202,18 +305,18 @@
 
     // CTAs
     const actions = document.createElement('div');
-    actions.className = 'mt-7 flex flex-col gap-2.5 sm:flex-row';
+    actions.className = 'card-actions';
 
     const waBtn = document.createElement('a');
     waBtn.href = buildWhatsAppUrl(product);
     waBtn.target = '_blank';
     waBtn.rel = 'noopener noreferrer';
-    waBtn.className = 'inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-400/60';
+    waBtn.className = 'btn-wa';
     waBtn.textContent = 'Buy via WhatsApp';
 
     const mailBtn = document.createElement('a');
     mailBtn.href = buildEmailUrl(product);
-    mailBtn.className = 'inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-surface-850 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/40';
+    mailBtn.className = 'btn-mail';
     mailBtn.textContent = 'Inquire via Email';
 
     actions.appendChild(waBtn);
@@ -253,7 +356,7 @@
     }
 
     dom.emptyState.classList.add('hidden');
-    dom.resultsCount.textContent = `Showing ${filtered.length} of ${state.products.length} software listings`;
+    dom.resultsCount.textContent = `Showing ${filtered.length} of ${state.products.length} listings`;
 
     filtered.forEach((product) => {
       dom.productGrid.appendChild(createProductCard(product));
@@ -294,6 +397,7 @@
       renderCategoryPills();
       renderProducts();
     } catch (err) {
+      applyConfig(DEFAULT_CONFIG);
       showError(
         `Could not load data/products.json (${err instanceof Error ? err.message : 'Unknown error'}). Please retry or contact support directly.`
       );

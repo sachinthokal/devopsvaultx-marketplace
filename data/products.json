@@ -3,7 +3,12 @@
     "brandName": "DevOpsVaultX Marketplace",
     "tagline": "Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.",
     "whatsappNumber": "91XXXXXXXXXX",
-    "email": "support@devopsvaultx.com"
+    "email": "support@devopsvaultx.com",
+    "showcaseVideo": {
+      "title": "Featured Product Demo & Promo",
+      "subtitle": "Watch how DevOpsVaultX tools work",
+      "url": ""
+    }
   },
   "categories": [
     "All",
@@ -20,6 +25,7 @@
       "title": "K8s Switcher Pro",
       "category": "DevOps Utility",
       "badge": "Popular",
+      "createdAt": "2026-11-01",
       "description": "Instant Kubernetes context and namespace switcher with cluster health indicators, fuzzy search, and zero-config kubeconfig sync.",
       "price": "$29",
       "billing": "One-time",
@@ -34,7 +40,7 @@
       "id": "nagios-auto-auth-manager",
       "title": "Nagios Auto-Auth Manager",
       "category": "Chrome Extension",
-      "badge": "New",
+      "createdAt": "2026-12-25",
       "description": "Seamless single-click authentication and multi-instance session manager for Nagios Core and Nagios XI dashboards.",
       "price": "$19",
       "billing": "Per Year",
@@ -50,6 +56,7 @@
       "title": "Backend Contact Finder",
       "category": "Web App",
       "badge": "Essential",
+      "createdAt": "2026-11-15",
       "description": "Lightweight client-side lookup tool for mapping backend APIs, domains, and microservices to on-call owners and security contacts.",
       "price": "$39",
       "billing": "One-time",
@@ -65,6 +72,7 @@
       "title": "DevOps & Cloud Production Notes (PDF)",
       "category": "PDF & Notes",
       "badge": "Popular",
+      "createdAt": "2026-11-20",
       "description": "Curated, real-world production notes covering Linux, Docker, Kubernetes, Terraform, CI/CD, and troubleshooting scenarios.",
       "price": "$15",
       "billing": "PDF · One-time",
@@ -79,7 +87,7 @@
       "id": "k8s-linux-cheatsheet-bundle",
       "title": "Kubernetes & Linux Command Cheatsheet",
       "category": "Cheatsheet",
-      "badge": "New",
+      "createdAt": "2026-12-25",
       "description": "High-density quick-reference cheatsheet PDF for kubectl, systemd, networking, Git, and Docker one-liners.",
       "price": "$9",
       "billing": "PDF · One-time",
