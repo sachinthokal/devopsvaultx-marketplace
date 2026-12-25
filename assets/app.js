@@ -292,8 +292,8 @@
 
     top.appendChild(priceBox);
 
-    // Feature Checklist
-    const features = Array.isArray(product.features) ? product.features : [];
+    // Compact Feature Checklist (up to 3 items so 30+ cards stay scannable)
+    const features = Array.isArray(product.features) ? product.features.slice(0, 3) : [];
     if (features.length > 0) {
       const ul = document.createElement('ul');
       ul.className = 'feature-list';
@@ -320,12 +320,12 @@
     waBtn.target = '_blank';
     waBtn.rel = 'noopener noreferrer';
     waBtn.className = 'btn-wa';
-    waBtn.textContent = 'Buy via WhatsApp';
+    waBtn.textContent = 'Buy · WhatsApp';
 
     const mailBtn = document.createElement('a');
     mailBtn.href = buildEmailUrl(product);
     mailBtn.className = 'btn-mail';
-    mailBtn.textContent = 'Inquire via Email';
+    mailBtn.textContent = 'Email';
 
     actions.appendChild(waBtn);
     actions.appendChild(mailBtn);
