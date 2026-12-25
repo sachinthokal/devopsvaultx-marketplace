@@ -88,22 +88,26 @@
     return { label: product.badge, className: 'badge-default' };
   }
 
-  function extractYouTubeId(rawUrl) {
+  function parseYouTubeUrl(rawUrl) {
     if (!rawUrl) return null;
     try {
       const url = new URL(rawUrl);
       const host = url.hostname.replace(/^www\./, '');
       if (host === 'youtu.be') {
-        return url.pathname.slice(1).split('/')[0] || null;
+        const id = url.pathname.slice(1).split('/')[0] || null;
+        return id ? { id, isShorts: false } : null;
       }
       if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
         if (url.pathname.startsWith('/embed/')) {
-          return url.pathname.split('/embed/')[1].split('/')[0] || null;
+          const id = url.pathname.split('/embed/')[1].split('/')[0] || null;
+          return id ? { id, isShorts: false } : null;
         }
         if (url.pathname.startsWith('/shorts/')) {
-          return url.pathname.split('/shorts/')[1].split('/')[0] || null;
+          const id = url.pathname.split('/shorts/')[1].split('/')[0] || null;
+          return id ? { id, isShorts: true } : null;
         }
-        return url.searchParams.get('v');
+        const id = url.searchParams.get('v');
+        return id ? { id, isShorts: false } : null;
       }
     } catch {
       return null;
@@ -118,6 +122,7 @@
     if (dom.showcaseSubtitle) dom.showcaseSubtitle.textContent = cfg.subtitle || '';
 
     dom.showcaseScreen.innerHTML = '';
+    dom.showcaseScreen.classList.remove('is-shorts');
     const url = String(cfg.url || '').trim();
 
     if (!url) {
@@ -145,10 +150,13 @@
       return;
     }
 
-    const ytId = extractYouTubeId(url);
-    if (ytId) {
+    const yt = parseYouTubeUrl(url);
+    if (yt) {
+      if (yt.isShorts) {
+        dom.showcaseScreen.classList.add('is-shorts');
+      }
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0`;
       iframe.title = cfg.title || 'Product Showcase Video';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       iframe.allowFullscreen = true;

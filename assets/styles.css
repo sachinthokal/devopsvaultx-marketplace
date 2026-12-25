@@ -199,26 +199,20 @@ input {
 /* Main */
 .main-content {
   flex: 1;
-  padding-block: 2.5rem;
+  padding-block: clamp(1.25rem, 3vw, 2.25rem);
 }
 
 /* Hero */
 .hero {
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
   text-align: center;
-}
-
-@media (min-width: 640px) {
-  .hero {
-    text-align: left;
-  }
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   border: 1px solid rgba(6, 182, 212, 0.3);
@@ -237,30 +231,24 @@ input {
 
 .hero-title {
   margin: 0;
-  font-size: 1.875rem;
+  font-size: clamp(1.5rem, 3.2vw, 2.35rem);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.025em;
   color: #fff;
 }
 
-@media (min-width: 640px) {
-  .hero-title {
-    font-size: 2.25rem;
-  }
-}
-
 .hero-tagline {
-  margin: 0.75rem 0 0;
+  margin: 0.625rem auto 0;
   max-width: 44rem;
-  font-size: 1rem;
+  font-size: clamp(0.875rem, 1.4vw, 1rem);
   color: var(--text-400);
 }
 
 /* Center Video / Advertisement Screen */
 .showcase-section {
-  margin: 0 auto 2.5rem;
-  max-width: 58rem;
+  margin: 0 auto clamp(1.75rem, 3.5vw, 2.5rem);
+  max-width: 46rem;
 }
 
 .showcase-frame {
@@ -268,15 +256,16 @@ input {
   border-radius: 1rem;
   border: 1px solid rgba(51, 65, 85, 0.85);
   background: linear-gradient(180deg, var(--bg-900), var(--bg-950));
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
 .showcase-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1.125rem;
+  gap: 0.5rem 0.75rem;
+  padding: 0.625rem 1rem;
   border-bottom: 1px solid rgba(30, 41, 59, 0.9);
   background-color: rgba(15, 22, 36, 0.95);
 }
@@ -307,7 +296,11 @@ input {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background-color: #05080f;
+  max-height: 62vh;
+  background: radial-gradient(circle at center, rgba(6, 182, 212, 0.1), #05080f 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .showcase-screen iframe,
@@ -318,6 +311,25 @@ input {
   height: 100%;
   border: 0;
   object-fit: cover;
+}
+
+/* YouTube Shorts (9:16 vertical) centered cleanly inside the cinema frame */
+.showcase-screen.is-shorts {
+  aspect-ratio: auto;
+  height: clamp(380px, 60vh, 540px);
+  max-height: none;
+  padding: 0.75rem;
+}
+
+.showcase-screen.is-shorts iframe {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
 }
 
 .showcase-placeholder {
@@ -735,4 +747,32 @@ input {
 .icon-md {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* Mobile & small-screen polish */
+@media (max-width: 639px) {
+  .header-inner {
+    padding-block: 0.75rem;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .btn-header-wa,
+  .btn-header-mail {
+    flex: 1;
+    justify-content: center;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .product-card {
+    padding: 1.25rem;
+  }
+
+  .showcase-screen.is-shorts {
+    height: 420px;
+    padding: 0.5rem;
+  }
 }

@@ -2,12 +2,12 @@
   "config": {
     "brandName": "DevOpsVaultX Marketplace",
     "tagline": "Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.",
-    "whatsappNumber": "91XXXXXXXXXX",
-    "email": "support@devopsvaultx.com",
+    "whatsappNumber": "+91 8804171399",
+    "email": "sachin.devops99@gmail.com",
     "showcaseVideo": {
       "title": "Featured Product Demo & Promo",
       "subtitle": "Watch how DevOpsVaultX tools work",
-      "url": ""
+      "url": "https://youtube.com/shorts/YPwXSrjU1WI?si=-AiXbQL9PONDXX8B"
     }
   },
   "categories": [
@@ -21,19 +21,21 @@
   ],
   "products": [
     {
-      "id": "k8s-switcher-pro",
-      "title": "K8s Switcher Pro",
-      "category": "DevOps Utility",
+      "id": "dvx-retail-pos",
+      "title": "DVX Retail POS",
+      "category": "Business & Retail",
       "badge": "Popular",
-      "createdAt": "2026-11-01",
-      "description": "Instant Kubernetes context and namespace switcher with cluster health indicators, fuzzy search, and zero-config kubeconfig sync.",
-      "price": "$29",
-      "billing": "One-time",
+      "createdAt": "2026-12-25",
+      "description": "Offline-first desktop billing, inventory, barcode, Udhar, staff & financial management suite built for clothing and retail stores with device-locked Ed25519 licensing.",
+      "price": "₹4,999",
+      "billing": "Plan-based",
       "features": [
-        "Sub-second context & namespace switching",
-        "Production cluster safety guardrails & color-coded prompts",
-        "Multi-kubeconfig merge & auto-discovery",
-        "Works offline on macOS, Linux, and WSL2"
+        "Fast POS billing with Cash, UPI, Card, Split & Udhar checkout + thermal/A4 invoice printing",
+        "Complete Products, SKU variants, Suppliers, Purchases (PDF bill OCR) & low-stock alerts",
+        "Customer Udhar ledger with one-click WhatsApp payment reminders & collection receipts",
+        "Staff onboarding, salary/advance/expense tracking & optional receipt/PDF attachments",
+        "Barcode label generation & printing (50x25mm, 2-Up roll, A4 sticker sheets)",
+        "100% offline SQLite database with scheduled auto-backups & DVX-CLM device-locked licensing"
       ]
     },
     {
