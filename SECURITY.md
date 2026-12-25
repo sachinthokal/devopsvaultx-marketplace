@@ -8,7 +8,7 @@ This policy applies to the **DevOpsVaultX Marketplace** static web application h
 
 If you discover a security vulnerability, misconfiguration, or exposed secret in `devopsvaultx.com` or this repository, please report it responsibly:
 
-- **Email:** `security@devopsvaultx.com` (or `support@devopsvaultx.com`)
+- **Email:** `sachin.devops99@gmail.com`
 - **Subject:** `[SECURITY] Brief description of the issue`
 
 Please include:

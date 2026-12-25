@@ -3,6 +3,7 @@
 
   const NEW_BADGE_DAYS = 15;
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  const PAGE_SIZE = 8;
 
   const DEFAULT_CATEGORIES = [
     'All',
@@ -17,13 +18,12 @@
   const DEFAULT_CONFIG = {
     brandName: 'DevOpsVaultX Marketplace',
     tagline:
-      'My personal storefront for Software, Websites, PDF Notes, Cheatsheets, Digital Products & DevOps Support. Contact via email to order or book a project.',
-    email: 'support@devopsvaultx.com',
-    showcaseVideo: {
-      title: 'Featured Promo',
-      subtitle: 'Quick Demo',
-      url: ''
-    }
+      'Everything your tech team needs — ready-to-use software, crisp PDF notes & cheatsheets, custom websites, and hands-on DevOps support.',
+    email: 'sachin.devops99@gmail.com',
+    whatsappNumber: '918804171399',
+    callNumber: '+918804171399',
+    instagramUrl: 'https://www.instagram.com/devopsvaultx/',
+    githubUrl: 'https://github.com/sachinthokal'
   };
 
   const state = {
@@ -31,21 +31,43 @@
     categories: [...DEFAULT_CATEGORIES],
     products: [],
     selectedCategory: 'All',
-    searchQuery: ''
+    searchQuery: '',
+    currentPage: 1
   };
 
   const dom = {
     brandName: document.getElementById('brand-name'),
     brandTagline: document.getElementById('brand-tagline'),
+    headerGithub: document.getElementById('header-github'),
     headerEmail: document.getElementById('header-email'),
     fallbackEmail: document.getElementById('fallback-email'),
-    showcaseTitle: document.getElementById('showcase-title'),
-    showcaseSubtitle: document.getElementById('showcase-subtitle'),
-    showcaseScreen: document.getElementById('showcase-screen'),
     searchInput: document.getElementById('search-input'),
     categoryFilters: document.getElementById('category-filters'),
-    resultsCount: document.getElementById('results-count'),
     productGrid: document.getElementById('product-grid'),
+    paginationBar: document.getElementById('pagination-bar'),
+    prevPageBtn: document.getElementById('prev-page-btn'),
+    nextPageBtn: document.getElementById('next-page-btn'),
+    pageIndicator: document.getElementById('page-indicator'),
+    productModal: document.getElementById('product-modal'),
+    modalFlipCard: document.getElementById('modal-flip-card'),
+    modalFrontCategory: document.getElementById('modal-front-category'),
+    modalFrontTitle: document.getElementById('modal-front-title'),
+    modalCategory: document.getElementById('modal-category'),
+    modalBadge: document.getElementById('modal-badge'),
+    modalTitle: document.getElementById('modal-title'),
+    modalDesc: document.getElementById('modal-desc'),
+    modalPrice: document.getElementById('modal-price'),
+    modalBilling: document.getElementById('modal-billing'),
+    modalFeatures: document.getElementById('modal-features'),
+    modalWhatsappBtn: document.getElementById('modal-whatsapp-btn'),
+    modalCallBtn: document.getElementById('modal-call-btn'),
+    modalEmailBtn: document.getElementById('modal-email-btn'),
+    modalInstaBtn: document.getElementById('modal-insta-btn'),
+    modalCloseBtn: document.getElementById('modal-close-btn'),
+    plansModal: document.getElementById('plans-modal'),
+    plansModalTitle: document.getElementById('plans-modal-title'),
+    plansGrid: document.getElementById('plans-grid'),
+    plansCloseBtn: document.getElementById('plans-close-btn'),
     emptyState: document.getElementById('empty-state'),
     errorState: document.getElementById('error-state'),
     errorMessage: document.getElementById('error-message'),
@@ -58,11 +80,29 @@
     dom.footerYear.textContent = String(new Date().getFullYear());
   }
 
+  const FIXED_EMAIL_SUBJECT = 'DevOpsVaultX Marketplace — Product & DevOps Support Inquiry';
+
+  function buildGmailUrl(toEmail, subject, body) {
+    const params = new URLSearchParams({
+      view: 'cm',
+      fs: '1',
+      to: toEmail,
+      su: subject,
+      body: body
+    });
+    return `https://mail.google.com/mail/?${params.toString()}`;
+  }
+
+  function buildWhatsAppUrl(product) {
+    const number = String(state.config.whatsappNumber || DEFAULT_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
+    const text = `Hi ${state.config.brandName}, I want to buy "${product.title}" (${product.price} - ${product.billing}). Please share details.`;
+    return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  }
+
   function buildEmailUrl(product) {
     const email = state.config.email || DEFAULT_CONFIG.email;
-    const subject = `Order / Inquiry: ${product.title} (${product.price} - ${product.billing})`;
     const body = `Hello ${state.config.brandName},\n\nI am interested in "${product.title}" (${product.category} — ${product.price} / ${product.billing}).\n\nPlease share the next steps for access, delivery, or project discussion.\n\nThanks,`;
-    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return buildGmailUrl(email, FIXED_EMAIL_SUBJECT, body);
   }
 
   function applyConfig(config) {
@@ -71,11 +111,12 @@
     if (dom.brandName) dom.brandName.textContent = state.config.brandName;
     if (dom.brandTagline) dom.brandTagline.textContent = state.config.tagline;
 
-    const mailHref = `mailto:${state.config.email}?subject=${encodeURIComponent(`${state.config.brandName} — Product / DevOps Support Inquiry`)}`;
-    if (dom.headerEmail) dom.headerEmail.href = mailHref;
-    if (dom.fallbackEmail) dom.fallbackEmail.href = mailHref;
-
-    renderShowcase(state.config.showcaseVideo);
+    const email = state.config.email || DEFAULT_CONFIG.email;
+    const generalBody = `Hello ${state.config.brandName},\n\nI would like to inquire about a product, website, PDF/notes, or DevOps support.\n\nThanks,`;
+    const gmailHref = buildGmailUrl(email, FIXED_EMAIL_SUBJECT, generalBody);
+    if (dom.headerEmail) dom.headerEmail.href = gmailHref;
+    if (dom.fallbackEmail) dom.fallbackEmail.href = gmailHref;
+    if (dom.headerGithub && state.config.githubUrl) dom.headerGithub.href = state.config.githubUrl;
   }
 
   function isWithinNewWindow(createdAt) {
@@ -103,92 +144,6 @@
     return { label: product.badge, className: 'badge-default' };
   }
 
-  function parseYouTubeUrl(rawUrl) {
-    if (!rawUrl) return null;
-    try {
-      const url = new URL(rawUrl);
-      const host = url.hostname.replace(/^www\./, '');
-      if (host === 'youtu.be') {
-        const id = url.pathname.slice(1).split('/')[0] || null;
-        return id ? { id, isShorts: false } : null;
-      }
-      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-        if (url.pathname.startsWith('/embed/')) {
-          const id = url.pathname.split('/embed/')[1].split('/')[0] || null;
-          return id ? { id, isShorts: false } : null;
-        }
-        if (url.pathname.startsWith('/shorts/')) {
-          const id = url.pathname.split('/shorts/')[1].split('/')[0] || null;
-          return id ? { id, isShorts: true } : null;
-        }
-        const id = url.searchParams.get('v');
-        return id ? { id, isShorts: false } : null;
-      }
-    } catch {
-      return null;
-    }
-    return null;
-  }
-
-  function renderShowcase(videoConfig) {
-    if (!dom.showcaseScreen) return;
-    const cfg = { ...DEFAULT_CONFIG.showcaseVideo, ...(videoConfig || {}) };
-    if (dom.showcaseTitle) dom.showcaseTitle.textContent = cfg.title || DEFAULT_CONFIG.showcaseVideo.title;
-    if (dom.showcaseSubtitle) dom.showcaseSubtitle.textContent = cfg.subtitle || '';
-
-    dom.showcaseScreen.innerHTML = '';
-    dom.showcaseScreen.classList.remove('is-shorts');
-    const url = String(cfg.url || '').trim();
-
-    if (!url) {
-      const placeholder = document.createElement('div');
-      placeholder.className = 'showcase-placeholder';
-
-      const playBadge = document.createElement('div');
-      playBadge.className = 'showcase-play-badge';
-      playBadge.innerHTML =
-        '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-
-      const title = document.createElement('p');
-      title.className = 'showcase-placeholder-title';
-      title.textContent = 'Your Advertisement & Demo Screen';
-
-      const desc = document.createElement('p');
-      desc.className = 'showcase-placeholder-desc';
-      desc.textContent =
-        'Add a YouTube URL or MP4 video path under config.showcaseVideo.url in data/products.json to play your promo video here.';
-
-      placeholder.appendChild(playBadge);
-      placeholder.appendChild(title);
-      placeholder.appendChild(desc);
-      dom.showcaseScreen.appendChild(placeholder);
-      return;
-    }
-
-    const yt = parseYouTubeUrl(url);
-    if (yt) {
-      if (yt.isShorts) {
-        dom.showcaseScreen.classList.add('is-shorts');
-      }
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0`;
-      iframe.title = cfg.title || 'Product Showcase Video';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-      iframe.allowFullscreen = true;
-      dom.showcaseScreen.appendChild(iframe);
-      return;
-    }
-
-    const video = document.createElement('video');
-    video.src = url;
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    dom.showcaseScreen.appendChild(video);
-  }
-
-
-
   function renderCategoryPills() {
     dom.categoryFilters.innerHTML = '';
     state.categories.forEach((category) => {
@@ -202,6 +157,7 @@
 
       btn.addEventListener('click', () => {
         state.selectedCategory = category;
+        state.currentPage = 1;
         renderCategoryPills();
         renderProducts();
       });
@@ -223,6 +179,23 @@
     path.setAttribute('stroke-linecap', 'round');
     path.setAttribute('stroke-linejoin', 'round');
     path.setAttribute('d', 'M5 13l4 4L19 7');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function createCheckoutIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon-sm');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('d', 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z');
     svg.appendChild(path);
     return svg;
   }
@@ -263,24 +236,43 @@
     desc.textContent = product.description || '';
     top.appendChild(desc);
 
-    // Price & Billing
+    // Price & Billing + optional 'i' Plans button
     const priceBox = document.createElement('div');
     priceBox.className = 'card-price-row';
+
+    const priceLeft = document.createElement('div');
+    priceLeft.className = 'card-price-left';
 
     const price = document.createElement('span');
     price.className = 'card-price';
     price.textContent = product.price || '';
-    priceBox.appendChild(price);
+    priceLeft.appendChild(price);
 
     const billing = document.createElement('span');
     billing.className = 'card-billing';
     billing.textContent = `/ ${product.billing || 'One-time'}`;
-    priceBox.appendChild(billing);
+    priceLeft.appendChild(billing);
+
+    priceBox.appendChild(priceLeft);
+
+    if (Array.isArray(product.plans) && product.plans.length > 0) {
+      const infoBtn = document.createElement('button');
+      infoBtn.type = 'button';
+      infoBtn.className = 'info-btn';
+      infoBtn.textContent = 'i';
+      infoBtn.setAttribute('aria-label', `View plans and pricing for ${product.title}`);
+      infoBtn.title = 'View Plans & Pricing';
+      infoBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openPlansModal(product);
+      });
+      priceBox.appendChild(infoBtn);
+    }
 
     top.appendChild(priceBox);
 
-    // Compact Feature Checklist (up to 3 items so 30+ cards stay scannable)
-    const features = Array.isArray(product.features) ? product.features.slice(0, 3) : [];
+    // Compact Feature Checklist (up to 2 single-line items so 5x2 = 10 cards fit cleanly)
+    const features = Array.isArray(product.features) ? product.features.slice(0, 2) : [];
     if (features.length > 0) {
       const ul = document.createElement('ul');
       ul.className = 'feature-list';
@@ -298,19 +290,159 @@
 
     card.appendChild(top);
 
-    // CTAs (Email Only)
+    // Card CTA -> Flips to back-side Checkout & Contact options
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    const mailBtn = document.createElement('a');
-    mailBtn.href = buildEmailUrl(product);
-    mailBtn.className = 'btn-email-cta';
-    mailBtn.textContent = 'Contact via Email';
+    const checkoutBtn = document.createElement('button');
+    checkoutBtn.type = 'button';
+    checkoutBtn.className = 'btn-email-cta';
+    checkoutBtn.appendChild(createCheckoutIcon());
+    const btnText = document.createElement('span');
+    btnText.textContent = 'CHECKOUT';
+    checkoutBtn.appendChild(btnText);
 
-    actions.appendChild(mailBtn);
+    actions.appendChild(checkoutBtn);
     card.appendChild(actions);
 
+    card.addEventListener('click', () => {
+      openProductModal(product);
+    });
+
     return card;
+  }
+
+  function openProductModal(product) {
+    if (!dom.productModal || !dom.modalFlipCard) return;
+
+    if (dom.modalFrontCategory) dom.modalFrontCategory.textContent = product.category || 'Product';
+    if (dom.modalFrontTitle) dom.modalFrontTitle.textContent = product.title || 'Untitled Product';
+    if (dom.modalCategory) dom.modalCategory.textContent = product.category || 'Product';
+
+    const badge = resolveBadge(product);
+    if (dom.modalBadge) {
+      if (badge) {
+        dom.modalBadge.textContent = badge.label;
+        dom.modalBadge.className = `card-badge ${badge.className}`;
+      } else {
+        dom.modalBadge.className = 'card-badge hidden';
+      }
+    }
+
+    if (dom.modalTitle) dom.modalTitle.textContent = product.title || 'Untitled Product';
+    if (dom.modalDesc) dom.modalDesc.textContent = product.description || '';
+    if (dom.modalPrice) dom.modalPrice.textContent = product.price || '';
+    if (dom.modalBilling) dom.modalBilling.textContent = `/ ${product.billing || 'One-time'}`;
+    if (dom.modalWhatsappBtn) dom.modalWhatsappBtn.href = buildWhatsAppUrl(product);
+    if (dom.modalCallBtn) {
+      const callNum = state.config.callNumber || DEFAULT_CONFIG.callNumber;
+      dom.modalCallBtn.href = `tel:${callNum}`;
+    }
+    if (dom.modalEmailBtn) dom.modalEmailBtn.href = buildEmailUrl(product);
+    if (dom.modalInstaBtn) {
+      dom.modalInstaBtn.href = state.config.instagramUrl || DEFAULT_CONFIG.instagramUrl;
+    }
+
+    if (dom.modalFeatures) {
+      dom.modalFeatures.innerHTML = '';
+      const allFeatures = Array.isArray(product.features) ? product.features : [];
+      allFeatures.forEach((feat) => {
+        const li = document.createElement('li');
+        li.className = 'feature-item';
+        li.appendChild(createCheckIcon());
+        const text = document.createElement('span');
+        text.textContent = feat;
+        li.appendChild(text);
+        dom.modalFeatures.appendChild(li);
+      });
+    }
+
+    dom.modalFlipCard.classList.remove('is-flipped');
+    dom.productModal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        dom.modalFlipCard.classList.add('is-flipped');
+      });
+    });
+  }
+
+  function closeProductModal() {
+    if (!dom.productModal || !dom.modalFlipCard) return;
+    dom.modalFlipCard.classList.remove('is-flipped');
+    setTimeout(() => {
+      dom.productModal.classList.add('hidden');
+    }, 260);
+  }
+
+  function openPlansModal(product) {
+    if (!dom.plansModal || !dom.plansGrid) return;
+    if (dom.plansModalTitle) {
+      dom.plansModalTitle.textContent = `${product.title} — License Plans & Pricing`;
+    }
+
+    dom.plansGrid.innerHTML = '';
+    const plans = Array.isArray(product.plans) ? product.plans : [];
+    plans.forEach((plan) => {
+      const card = document.createElement('div');
+      card.className = plan.popular ? 'plan-card is-popular' : 'plan-card';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'plan-top-row';
+
+      const code = document.createElement('span');
+      code.className = 'plan-code';
+      code.textContent = plan.code || 'PLAN';
+      topRow.appendChild(code);
+
+      if (plan.popular) {
+        const pop = document.createElement('span');
+        pop.className = 'card-badge badge-popular';
+        pop.textContent = 'POPULAR';
+        topRow.appendChild(pop);
+      }
+
+      const name = document.createElement('h3');
+      name.className = 'plan-name';
+      name.textContent = plan.name || '';
+
+      const price = document.createElement('p');
+      price.className = 'plan-price';
+      price.textContent = plan.price || '';
+
+      const note = document.createElement('p');
+      note.className = 'plan-note';
+      note.textContent = plan.note || '';
+
+      const chooseBtn = document.createElement('button');
+      chooseBtn.type = 'button';
+      chooseBtn.className = 'plan-choose-btn';
+      chooseBtn.textContent = 'SELECT THIS PLAN';
+      chooseBtn.addEventListener('click', () => {
+        closePlansModal();
+        openProductModal({
+          ...product,
+          price: plan.price,
+          billing: plan.name
+        });
+      });
+
+      const body = document.createElement('div');
+      body.appendChild(topRow);
+      body.appendChild(name);
+      body.appendChild(price);
+      body.appendChild(note);
+
+      card.appendChild(body);
+      card.appendChild(chooseBtn);
+      dom.plansGrid.appendChild(card);
+    });
+
+    dom.plansModal.classList.remove('hidden');
+  }
+
+  function closePlansModal() {
+    if (!dom.plansModal) return;
+    dom.plansModal.classList.add('hidden');
   }
 
   function renderProducts() {
@@ -338,23 +470,40 @@
 
     if (filtered.length === 0) {
       dom.emptyState.classList.remove('hidden');
-      dom.resultsCount.textContent = '0 products shown';
+      if (dom.paginationBar) dom.paginationBar.classList.add('hidden');
       return;
     }
 
     dom.emptyState.classList.add('hidden');
-    dom.resultsCount.textContent = `Showing ${filtered.length} of ${state.products.length} listings`;
 
-    filtered.forEach((product) => {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    const startIdx = (state.currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    pageItems.forEach((product) => {
       dom.productGrid.appendChild(createProductCard(product));
     });
+
+    if (dom.paginationBar) {
+      if (totalPages > 1) {
+        dom.paginationBar.classList.remove('hidden');
+        if (dom.pageIndicator) {
+          dom.pageIndicator.textContent = `Page ${state.currentPage} of ${totalPages}`;
+        }
+        if (dom.prevPageBtn) dom.prevPageBtn.disabled = state.currentPage <= 1;
+        if (dom.nextPageBtn) dom.nextPageBtn.disabled = state.currentPage >= totalPages;
+      } else {
+        dom.paginationBar.classList.add('hidden');
+      }
+    }
   }
 
   function showError(message) {
     dom.productGrid.innerHTML = '';
     dom.emptyState.classList.add('hidden');
+    if (dom.paginationBar) dom.paginationBar.classList.add('hidden');
     dom.errorState.classList.remove('hidden');
-    dom.resultsCount.textContent = 'Catalog unavailable';
     if (message && dom.errorMessage) {
       dom.errorMessage.textContent = message;
     }
@@ -362,7 +511,6 @@
 
   async function loadCatalog() {
     dom.errorState.classList.add('hidden');
-    dom.resultsCount.textContent = 'Loading catalog...';
 
     try {
       const response = await fetch('./data/products.json', { cache: 'no-store' });
@@ -394,6 +542,7 @@
   if (dom.searchInput) {
     dom.searchInput.addEventListener('input', (event) => {
       state.searchQuery = event.target.value;
+      state.currentPage = 1;
       renderProducts();
     });
   }
@@ -402,8 +551,25 @@
     dom.resetFiltersBtn.addEventListener('click', () => {
       state.selectedCategory = 'All';
       state.searchQuery = '';
+      state.currentPage = 1;
       if (dom.searchInput) dom.searchInput.value = '';
       renderCategoryPills();
+      renderProducts();
+    });
+  }
+
+  if (dom.prevPageBtn) {
+    dom.prevPageBtn.addEventListener('click', () => {
+      if (state.currentPage > 1) {
+        state.currentPage -= 1;
+        renderProducts();
+      }
+    });
+  }
+
+  if (dom.nextPageBtn) {
+    dom.nextPageBtn.addEventListener('click', () => {
+      state.currentPage += 1;
       renderProducts();
     });
   }
@@ -411,6 +577,41 @@
   if (dom.retryBtn) {
     dom.retryBtn.addEventListener('click', loadCatalog);
   }
+
+  if (dom.modalCloseBtn) {
+    dom.modalCloseBtn.addEventListener('click', closeProductModal);
+  }
+
+  if (dom.productModal) {
+    dom.productModal.addEventListener('click', (event) => {
+      if (event.target === dom.productModal) {
+        closeProductModal();
+      }
+    });
+  }
+
+  if (dom.plansCloseBtn) {
+    dom.plansCloseBtn.addEventListener('click', closePlansModal);
+  }
+
+  if (dom.plansModal) {
+    dom.plansModal.addEventListener('click', (event) => {
+      if (event.target === dom.plansModal) {
+        closePlansModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (dom.plansModal && !dom.plansModal.classList.contains('hidden')) {
+        closePlansModal();
+      }
+      if (dom.productModal && !dom.productModal.classList.contains('hidden')) {
+        closeProductModal();
+      }
+    }
+  });
 
   loadCatalog();
 })();

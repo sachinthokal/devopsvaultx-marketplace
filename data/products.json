@@ -1,16 +1,16 @@
 {
   "config": {
     "brandName": "DevOpsVaultX Marketplace",
-    "tagline": "My personal storefront for Software, Websites, PDF Notes, Cheatsheets, Digital Products & DevOps Support. Contact via email to order or book a project.",
-    "email": "support@devopsvaultx.com",
-    "showcaseVideo": {
-      "title": "Featured Promo",
-      "subtitle": "Quick Demo",
-      "url": "https://youtube.com/shorts/YPwXSrjU1WI?si=-AiXbQL9PONDXX8B"
-    }
+    "tagline": "Everything your tech team needs — ready-to-use software, crisp PDF notes & cheatsheets, custom websites, and hands-on DevOps support.",
+    "email": "sachin.devops99@gmail.com",
+    "whatsappNumber": "918804171399",
+    "callNumber": "+918804171399",
+    "instagramUrl": "https://www.instagram.com/devopsvaultx/",
+    "githubUrl": "https://github.com/sachinthokal"
   },
   "categories": [
     "All",
+    "Business & Retail",
     "Software & Tools",
     "Websites",
     "PDF & Notes",
@@ -20,90 +20,57 @@
   ],
   "products": [
     {
-      "id": "k8s-switcher-pro",
-      "title": "K8s Switcher Pro",
-      "category": "Software & Tools",
+      "id": "dvx-retail-pos",
+      "title": "DVX Retail POS",
+      "category": "Business & Retail",
       "badge": "Popular",
-      "createdAt": "2026-11-01",
-      "description": "Instant Kubernetes context and namespace switcher with cluster health indicators, fuzzy search, and zero-config kubeconfig sync.",
-      "price": "$29",
-      "billing": "One-time",
-      "features": [
-        "Sub-second context & namespace switching",
-        "Production cluster safety guardrails",
-        "Works offline on macOS, Linux, and WSL2"
-      ]
-    },
-    {
-      "id": "nagios-auto-auth-manager",
-      "title": "Nagios Auto-Auth Manager",
-      "category": "Software & Tools",
       "createdAt": "2026-12-25",
-      "description": "Single-click authentication and multi-instance session manager Chrome extension for Nagios Core and Nagios XI.",
-      "price": "$19",
-      "billing": "Per Year",
+      "description": "Offline-first desktop billing, inventory, barcode, Udhar, staff & financial management suite built for clothing and retail stores with device-locked licensing.",
+      "price": "₹2,500+",
+      "billing": "Plan-based",
+      "plans": [
+        {
+          "code": "TRIAL_14D",
+          "name": "14 Days Trial",
+          "price": "₹2,500",
+          "note": "14 Days • Onboarding & live shop trial",
+          "popular": false
+        },
+        {
+          "code": "SHORT_30D",
+          "name": "30 Days",
+          "price": "₹5,000",
+          "note": "30 Days • Monthly single-terminal access",
+          "popular": false
+        },
+        {
+          "code": "ANNUAL_1Y",
+          "name": "1 Year",
+          "price": "₹10,000",
+          "note": "365 Days • Best value standard annual plan",
+          "popular": true
+        },
+        {
+          "code": "BIENNIAL_2Y",
+          "name": "2 Years",
+          "price": "₹20,000",
+          "note": "730 Days • Extended 24-month license",
+          "popular": false
+        },
+        {
+          "code": "LONG_3Y",
+          "name": "3 Years",
+          "price": "₹30,000",
+          "note": "1095 Days • Long-term 36-month enterprise",
+          "popular": false
+        }
+      ],
       "features": [
-        "Encrypted local-only credential vault",
-        "Auto-login across Nagios & Icinga endpoints",
-        "Manifest V3 compliant with zero telemetry"
-      ]
-    },
-    {
-      "id": "static-marketplace-website-template",
-      "title": "Zero-Backend Storefront Website",
-      "category": "Websites",
-      "createdAt": "2026-12-25",
-      "description": "Production-ready static marketplace website with custom domain, GitHub Actions CI/CD, and JSON-driven catalog.",
-      "price": "$49",
-      "billing": "One-time",
-      "features": [
-        "Responsive dark-mode UI with zero build step",
-        "Includes CI/CD security scans & Pages deploy",
-        "Easy single-JSON product management"
-      ]
-    },
-    {
-      "id": "devops-interview-notes-pdf",
-      "title": "DevOps & Cloud Production Notes (PDF)",
-      "category": "PDF & Notes",
-      "badge": "Popular",
-      "createdAt": "2026-11-20",
-      "description": "Curated production notes covering Linux, Docker, Kubernetes, Terraform, CI/CD, and real troubleshooting scenarios.",
-      "price": "$15",
-      "billing": "PDF · One-time",
-      "features": [
-        "120+ pages of searchable PDF notes",
-        "Real incident debugging & architecture diagrams",
-        "Instant download link via email"
-      ]
-    },
-    {
-      "id": "k8s-linux-cheatsheet-bundle",
-      "title": "Kubernetes & Linux Command Cheatsheet",
-      "category": "Cheatsheets",
-      "createdAt": "2026-12-25",
-      "description": "High-density quick-reference cheatsheet PDF for kubectl, systemd, networking, Git, and Docker one-liners.",
-      "price": "$9",
-      "billing": "PDF · One-time",
-      "features": [
-        "Print-ready dark & light PDF editions",
-        "150+ copy-paste production commands",
-        "Lifetime free updates via email"
-      ]
-    },
-    {
-      "id": "digital-devops-support-service",
-      "title": "Digital DevOps & Project Support",
-      "category": "DevOps Support",
-      "badge": "Service",
-      "createdAt": "2026-11-10",
-      "description": "1-on-1 DevOps consulting for CI/CD pipelines, Kubernetes, Docker, Cloudflare DNS, GitHub Pages, and cloud automation.",
-      "price": "$40",
-      "billing": "Per Session / Project",
-      "features": [
-        "CI/CD setup, security scanning & deployment",
-        "Server, DNS, SSL & infrastructure troubleshooting",
-        "Custom automation scripts & project guidance"
+        "Fast POS billing with Cash, UPI, Card, Split & Udhar checkout + thermal/A4 invoice printing",
+        "Complete Products, SKU variants, Suppliers, Purchases (PDF bill OCR) & low-stock alerts",
+        "Customer Udhar ledger with one-click WhatsApp payment reminders & collection receipts",
+        "Staff onboarding, salary/advance/expense tracking & optional receipt/PDF attachments",
+        "Barcode label generation & printing (50x25mm, 2-Up roll, A4 sticker sheets)"
       ]
     }
   ]

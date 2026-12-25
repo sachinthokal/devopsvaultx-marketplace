@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import errno
 import http.server
 import json
 import shutil
@@ -86,11 +87,31 @@ class _NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def serve_local(host: str, port: int) -> None:
-    """Start local static HTTP server for live preview."""
+    """Start local static HTTP server, falling back to the next free port if busy."""
     validate_site()
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer((host, port), _NoCacheHandler) as httpd:
-        print(f"DevOpsVaultX Marketplace running locally at: http://{host}:{port}")
+
+    httpd = None
+    chosen_port = port
+    for candidate in range(port, port + 20):
+        try:
+            httpd = socketserver.TCPServer((host, candidate), _NoCacheHandler)
+            chosen_port = candidate
+            break
+        except OSError as exc:
+            if exc.errno == errno.EADDRINUSE:
+                continue
+            raise
+
+    if httpd is None:
+        httpd = socketserver.TCPServer((host, 0), _NoCacheHandler)
+        chosen_port = httpd.server_address[1]
+
+    if chosen_port != port:
+        print(f"Port {port} is already in use; using port {chosen_port} instead.")
+
+    with httpd:
+        print(f"DevOpsVaultX Marketplace running locally at: http://{host}:{chosen_port}")
         print("Press Ctrl+C to stop.")
         try:
             httpd.serve_forever()
@@ -100,6 +121,8 @@ def serve_local(host: str, port: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="DevOpsVaultX Marketplace CLI")
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8080, help="Port (default: 8080)")
     subparsers = parser.add_subparsers(dest="command")
 
     serve_parser = subparsers.add_parser("serve", help="Run local preview server")
@@ -113,9 +136,7 @@ def main() -> int:
         build_dist()
         return 0
 
-    host = getattr(args, "host", "127.0.0.1")
-    port = getattr(args, "port", 8080)
-    serve_local(host, port)
+    serve_local(args.host, args.port)
     return 0
 
 
