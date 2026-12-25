@@ -63,15 +63,21 @@ Add a new object inside the `"products"` array in `data/products.json`:
 - Supported categories: `DevOps Utility`, `Chrome Extension`, `Web App`, `Scripts` (or add new ones to the `"categories"` array).
 - Billing examples: `"One-time"`, `"Per Year"`.
 
-## Local Preview
+## Local Preview & Building `dist/`
 
-Because `assets/app.js` loads `data/products.json` via `fetch()`, serve the directory with any static HTTP server:
+Run the storefront locally with the included Python app (`app.py`):
 
 ```bash
-python3 -m http.server 8080
+python3 app.py
 ```
 
-Then open `http://localhost:8080`.
+Then open `http://127.0.0.1:8080`.
+
+To build the clean production `dist/` folder (also run automatically by GitHub Actions before deploying to Pages):
+
+```bash
+python3 app.py build
+```
 
 ## Git Push Workflow
 

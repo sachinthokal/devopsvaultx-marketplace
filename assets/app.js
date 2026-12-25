@@ -6,22 +6,22 @@
 
   const DEFAULT_CATEGORIES = [
     'All',
-    'DevOps Utility',
-    'Chrome Extension',
-    'Web App',
-    'Scripts',
+    'Software & Tools',
+    'Websites',
     'PDF & Notes',
-    'Cheatsheet'
+    'Cheatsheets',
+    'Digital Products',
+    'DevOps Support'
   ];
 
   const DEFAULT_CONFIG = {
     brandName: 'DevOpsVaultX Marketplace',
-    tagline: 'Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.',
-    whatsappNumber: '91XXXXXXXXXX',
+    tagline:
+      'My personal storefront for Software, Websites, PDF Notes, Cheatsheets, Digital Products & DevOps Support. Contact via email to order or book a project.',
     email: 'support@devopsvaultx.com',
     showcaseVideo: {
-      title: 'Featured Product Demo & Promo',
-      subtitle: 'Add a YouTube link or MP4 path in data/products.json',
+      title: 'Featured Promo',
+      subtitle: 'Quick Demo',
       url: ''
     }
   };
@@ -37,7 +37,6 @@
   const dom = {
     brandName: document.getElementById('brand-name'),
     brandTagline: document.getElementById('brand-tagline'),
-    headerWhatsapp: document.getElementById('header-whatsapp'),
     headerEmail: document.getElementById('header-email'),
     fallbackEmail: document.getElementById('fallback-email'),
     showcaseTitle: document.getElementById('showcase-title'),
@@ -59,8 +58,24 @@
     dom.footerYear.textContent = String(new Date().getFullYear());
   }
 
-  function sanitizePhone(phone) {
-    return String(phone || '').replace(/[^\d]/g, '') || '91XXXXXXXXXX';
+  function buildEmailUrl(product) {
+    const email = state.config.email || DEFAULT_CONFIG.email;
+    const subject = `Order / Inquiry: ${product.title} (${product.price} - ${product.billing})`;
+    const body = `Hello ${state.config.brandName},\n\nI am interested in "${product.title}" (${product.category} — ${product.price} / ${product.billing}).\n\nPlease share the next steps for access, delivery, or project discussion.\n\nThanks,`;
+    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function applyConfig(config) {
+    state.config = { ...DEFAULT_CONFIG, ...(config || {}) };
+    document.title = state.config.brandName;
+    if (dom.brandName) dom.brandName.textContent = state.config.brandName;
+    if (dom.brandTagline) dom.brandTagline.textContent = state.config.tagline;
+
+    const mailHref = `mailto:${state.config.email}?subject=${encodeURIComponent(`${state.config.brandName} — Product / DevOps Support Inquiry`)}`;
+    if (dom.headerEmail) dom.headerEmail.href = mailHref;
+    if (dom.fallbackEmail) dom.fallbackEmail.href = mailHref;
+
+    renderShowcase(state.config.showcaseVideo);
   }
 
   function isWithinNewWindow(createdAt) {
@@ -172,35 +187,7 @@
     dom.showcaseScreen.appendChild(video);
   }
 
-  function buildWhatsAppUrl(product) {
-    const number = sanitizePhone(state.config.whatsappNumber);
-    const text = `Hi ${state.config.brandName}, I want to buy "${product.title}" (${product.price} - ${product.billing}). Please share payment and delivery/download details.`;
-    return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
-  }
 
-  function buildEmailUrl(product) {
-    const email = state.config.email || DEFAULT_CONFIG.email;
-    const subject = `Inquiry: ${product.title} (${product.price} - ${product.billing})`;
-    const body = `Hello ${state.config.brandName} Team,\n\nI would like to buy "${product.title}" listed at ${product.price} (${product.billing}).\n\nPlease share payment and delivery details.\n\nThanks,`;
-    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }
-
-  function applyConfig(config) {
-    state.config = { ...DEFAULT_CONFIG, ...(config || {}) };
-    document.title = state.config.brandName;
-    if (dom.brandName) dom.brandName.textContent = state.config.brandName;
-    if (dom.brandTagline) dom.brandTagline.textContent = state.config.tagline;
-
-    const cleanPhone = sanitizePhone(state.config.whatsappNumber);
-    if (dom.headerWhatsapp) {
-      dom.headerWhatsapp.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${state.config.brandName}, I have a question about your products.`)}`;
-    }
-    const mailHref = `mailto:${state.config.email}?subject=${encodeURIComponent(`${state.config.brandName} Support Inquiry`)}`;
-    if (dom.headerEmail) dom.headerEmail.href = mailHref;
-    if (dom.fallbackEmail) dom.fallbackEmail.href = mailHref;
-
-    renderShowcase(state.config.showcaseVideo);
-  }
 
   function renderCategoryPills() {
     dom.categoryFilters.innerHTML = '';
@@ -311,23 +298,15 @@
 
     card.appendChild(top);
 
-    // CTAs
+    // CTAs (Email Only)
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    const waBtn = document.createElement('a');
-    waBtn.href = buildWhatsAppUrl(product);
-    waBtn.target = '_blank';
-    waBtn.rel = 'noopener noreferrer';
-    waBtn.className = 'btn-wa';
-    waBtn.textContent = 'Buy · WhatsApp';
-
     const mailBtn = document.createElement('a');
     mailBtn.href = buildEmailUrl(product);
-    mailBtn.className = 'btn-mail';
-    mailBtn.textContent = 'Email';
+    mailBtn.className = 'btn-email-cta';
+    mailBtn.textContent = 'Contact via Email';
 
-    actions.appendChild(waBtn);
     actions.appendChild(mailBtn);
     card.appendChild(actions);
 

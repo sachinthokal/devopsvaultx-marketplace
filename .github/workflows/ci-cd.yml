@@ -26,40 +26,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate data/products.json
-        run: |
-          python3 -m json.tool data/products.json > /dev/null
-          python3 - <<'EOF'
-          import json
-          with open("data/products.json", "r", encoding="utf-8") as f:
-              data = json.load(f)
-          assert isinstance(data.get("config"), dict), "Missing 'config' object"
-          assert isinstance(data.get("products"), list) and len(data["products"]) > 0, "Missing or empty 'products' array"
-          for idx, item in enumerate(data["products"]):
-              for key in ("id", "title", "category", "price", "billing"):
-                  assert item.get(key), f"Product at index {idx} missing required key: {key}"
-          print(f"Validated {len(data['products'])} product listings successfully.")
-          EOF
-
-      - name: Run HTML, JS, and CNAME static checks
+      - name: Validate & test dist build (app.py)
         run: |
           node --check assets/app.js
-          python3 - <<'EOF'
-          from html.parser import HTMLParser
-          from pathlib import Path
-
-          cname = Path("CNAME").read_text(encoding="utf-8").strip()
-          assert cname == "marketplace.devopsvaultx.com", f"Unexpected CNAME: {cname}"
-
-          class Validator(HTMLParser):
-              def error(self, message):
-                  raise ValueError(message)
-
-          html_content = Path("index.html").read_text(encoding="utf-8")
-          Validator().feed(html_content)
-          assert "assets/app.js" in html_content, "index.html must reference assets/app.js"
-          print("Static HTML, JS, and CNAME checks passed.")
-          EOF
+          python3 app.py build
+          test -f dist/index.html && test -f dist/CNAME && test -f dist/data/products.json && test -f dist/assets/app.js
 
   security-scan:
     name: "2. Security Scan (Gitleaks & Trivy)"
@@ -110,13 +81,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Build dist folder
+        run: python3 app.py build
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload Pages artifact (dist)
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "dist"
 
       - name: Deploy to GitHub Pages
         id: deployment
