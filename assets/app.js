@@ -10,13 +10,23 @@
     window.location.hostname === '127.0.0.1' ||
     new URLSearchParams(window.location.search).get('debug') === '1';
 
+  function sanitizeLogValue(value) {
+    if (value instanceof Error) {
+      return sanitizeLogValue(value.message);
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return value;
+    }
+    return String(value).replace(/[\r\n\u0000-\u001f\u007f]/g, ' ');
+  }
+
   const logger = {
     debug: (...args) => {
-      if (IS_DEBUG) console.debug('[DVX]', ...args);
+      if (IS_DEBUG) console.debug('[DVX]', ...args.map(sanitizeLogValue));
     },
-    info: (...args) => console.info('[DVX]', ...args),
-    warn: (...args) => console.warn('[DVX]', ...args),
-    error: (...args) => console.error('[DVX]', ...args)
+    info: (...args) => console.info('[DVX]', ...args.map(sanitizeLogValue)),
+    warn: (...args) => console.warn('[DVX]', ...args.map(sanitizeLogValue)),
+    error: (...args) => console.error('[DVX]', ...args.map(sanitizeLogValue))
   };
 
   const DEFAULT_CATEGORIES = [
