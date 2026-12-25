@@ -1,7 +1,7 @@
 {
   "config": {
     "brandName": "DevOpsVaultX Marketplace",
-    "tagline": "Production-grade DevOps utilities, browser extensions, and automation tools built for speed.",
+    "tagline": "Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.",
     "whatsappNumber": "91XXXXXXXXXX",
     "email": "support@devopsvaultx.com"
   },
@@ -10,7 +10,9 @@
     "DevOps Utility",
     "Chrome Extension",
     "Web App",
-    "Scripts"
+    "Scripts",
+    "PDF & Notes",
+    "Cheatsheet"
   ],
   "products": [
     {
@@ -56,6 +58,36 @@
         "Parses security.txt, WHOIS, and GitOps ownership metadata",
         "Exportable CSV & JSON incident contact sheets",
         "100% browser-based with zero backend dependencies"
+      ]
+    },
+    {
+      "id": "devops-interview-notes-pdf",
+      "title": "DevOps & Cloud Production Notes (PDF)",
+      "category": "PDF & Notes",
+      "badge": "Popular",
+      "description": "Curated, real-world production notes covering Linux, Docker, Kubernetes, Terraform, CI/CD, and troubleshooting scenarios.",
+      "price": "$15",
+      "billing": "PDF · One-time",
+      "features": [
+        "120+ pages of clean, searchable PDF notes",
+        "Real incident debugging & architecture diagrams",
+        "Interview Q&A + hands-on production commands",
+        "Instant download link delivered after payment"
+      ]
+    },
+    {
+      "id": "k8s-linux-cheatsheet-bundle",
+      "title": "Kubernetes & Linux Command Cheatsheet",
+      "category": "Cheatsheet",
+      "badge": "New",
+      "description": "High-density quick-reference cheatsheet PDF for kubectl, systemd, networking, Git, and Docker one-liners.",
+      "price": "$9",
+      "billing": "PDF · One-time",
+      "features": [
+        "Print-ready dark & light PDF editions",
+        "150+ copy-paste kubectl, ss, journalctl & curl commands",
+        "Ideal for daily DevOps ops & exam prep",
+        "Lifetime free updates via email/WhatsApp"
       ]
     }
   ]

@@ -1,10 +1,18 @@
 (() => {
   'use strict';
 
-  const DEFAULT_CATEGORIES = ['All', 'DevOps Utility', 'Chrome Extension', 'Web App', 'Scripts'];
+  const DEFAULT_CATEGORIES = [
+    'All',
+    'DevOps Utility',
+    'Chrome Extension',
+    'Web App',
+    'Scripts',
+    'PDF & Notes',
+    'Cheatsheet'
+  ];
   const DEFAULT_CONFIG = {
     brandName: 'DevOpsVaultX Marketplace',
-    tagline: 'Production-grade DevOps utilities, browser extensions, and automation tools built for speed.',
+    tagline: 'Official DevOpsVaultX showcase — tools, scripts, PDFs, notes, and cheatsheets. Click any card to order directly.',
     whatsappNumber: '91XXXXXXXXXX',
     email: 'support@devopsvaultx.com'
   };
@@ -56,7 +64,7 @@
 
   function buildWhatsAppUrl(product) {
     const number = sanitizePhone(state.config.whatsappNumber);
-    const text = `Hi ${state.config.brandName}, I'm interested in buying "${product.title}" (${product.price} - ${product.billing}). Please share payment and delivery details.`;
+    const text = `Hi ${state.config.brandName}, I want to buy "${product.title}" (${product.price} - ${product.billing}). Please share payment and delivery/download details.`;
     return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
   }
 
