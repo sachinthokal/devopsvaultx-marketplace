@@ -5,6 +5,20 @@
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   const PAGE_SIZE = 8;
 
+  const IS_DEBUG =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    new URLSearchParams(window.location.search).get('debug') === '1';
+
+  const logger = {
+    debug: (...args) => {
+      if (IS_DEBUG) console.debug('[DVX]', ...args);
+    },
+    info: (...args) => console.info('[DVX]', ...args),
+    warn: (...args) => console.warn('[DVX]', ...args),
+    error: (...args) => console.error('[DVX]', ...args)
+  };
+
   const DEFAULT_CATEGORIES = [
     'All',
     'Software & Tools',
@@ -158,6 +172,7 @@
       btn.addEventListener('click', () => {
         state.selectedCategory = category;
         state.currentPage = 1;
+        logger.debug('Category selected:', category);
         renderCategoryPills();
         renderProducts();
       });
@@ -314,6 +329,7 @@
 
   function openProductModal(product) {
     if (!dom.productModal || !dom.modalFlipCard) return;
+    logger.debug('Opened checkout modal for:', product.id, product.price, product.billing);
 
     if (dom.modalFrontCategory) dom.modalFrontCategory.textContent = product.category || 'Product';
     if (dom.modalFrontTitle) dom.modalFrontTitle.textContent = product.title || 'Untitled Product';
@@ -376,6 +392,7 @@
 
   function openPlansModal(product) {
     if (!dom.plansModal || !dom.plansGrid) return;
+    logger.debug('Opened plans modal for:', product.id, 'plans:', (product.plans || []).length);
     if (dom.plansModalTitle) {
       dom.plansModalTitle.textContent = `${product.title} — License Plans & Pricing`;
     }
@@ -528,10 +545,12 @@
           ? data.categories
           : [...DEFAULT_CATEGORIES];
       state.products = data.products;
+      logger.info(`Catalog loaded (${state.products.length} product(s), ${state.categories.length} categories)`);
 
       renderCategoryPills();
       renderProducts();
     } catch (err) {
+      logger.error('Failed to load data/products.json:', err);
       applyConfig(DEFAULT_CONFIG);
       showError(
         `Could not load data/products.json (${err instanceof Error ? err.message : 'Unknown error'}). Please retry or contact support directly.`
