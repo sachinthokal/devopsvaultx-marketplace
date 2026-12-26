@@ -1,6 +1,7 @@
 {
-  "version": "0.0.0",
-  "releaseNotes": "Latest stable release. Contact DevOpsVaultX for your licensed installer.",
+  "version": "1.0.0",
+  "releaseNotes": "Latest stable release v1.0.0. Contact DevOpsVaultX for your licensed installer.",
   "releaseUrl": "https://marketplace.devopsvaultx.com/",
-  "downloadUrl": ""
+  "downloadUrl": "",
+  "sha256": "E285BFE6D6A36C2B7A1305FF012959FD268696434AF7996A6FFC3DF43B9B9532"
 }
