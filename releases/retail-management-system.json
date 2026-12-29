@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "releaseNotes": "Latest stable release v1.0.2. Contact DevOpsVaultX for your licensed installer.",
+  "version": "1.0.0",
+  "releaseNotes": "Latest stable release v1.0.0. Contact DevOpsVaultX for your licensed installer.",
   "releaseUrl": "https://marketplace.devopsvaultx.com/",
-  "downloadUrl": "https://github.com/sachinthokal/devopsvaultx-marketplace/releases/download/v1.0.2/Retail-Management-Setup-v1.0.2.exe",
-  "sha256": "26377C0B0ADB37720E92144E75C2034BDFAEEBE30F5553A182E0959562DAE32F"
+  "downloadUrl": "https://github.com/sachinthokal/devopsvaultx-marketplace/releases/download/v1.0.0/Retail-Management-Setup-v1.0.0.exe",
+  "sha256": "14E8D85347B689B83B4899F3C083F2629A20DC0DC673C666D41A0416EE9E50C0"
 }
